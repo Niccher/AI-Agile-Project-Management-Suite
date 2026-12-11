@@ -1,6 +1,6 @@
 # Contributing to AI-Agile-Project-Management-Suite
 
-Thank you for your interest in contributing to **AI-Agile-Project-Management-Suite**! We welcome bug fixes, documentation improvements, new agile features, and prompt optimizations from the open-source community.
+Thank you for your interest in contributing to **AI-Agile-Project-Management-Suite**! This is an active, work-in-progress hobby project built to scale cleanly with growing datasets, and we warmly welcome fellow coders, designers, testers, and writers to help improve it — whether through bug fixes, new agile features, UI polish, documentation, or prompt optimizations.
 
 ---
 
@@ -18,14 +18,20 @@ git clone https://github.com/<your-username>/AI-Agile-Project-Management-Suite.g
 cd AI-Agile-Project-Management-Suite
 ```
 
-### 2. Branching Model
-Create a dedicated feature branch from `master`:
+### 2. Branching Model (`master` & `dev`)
+This repository uses a **two-branch staging workflow**:
+- **`master`** — stable, release-ready branch.
+- **`dev`** — active staging/integration branch where all ongoing work is collected before opening a Merge/Pull Request into `master`.
+
+Always create your feature or bugfix branch from `dev` and target `dev` in your Pull/Merge Request:
 - `feat/kanban-swimlanes` (for new features)
 - `fix/timelog-export-500` (for bug fixes)
 - `docs/gcp-cloud-sql-guide` (for documentation)
 - `perf/llama-context-caching` (for performance improvements)
 
 ```bash
+git checkout dev
+git pull origin dev
 git checkout -b feat/your-feature-name
 ```
 
@@ -74,8 +80,8 @@ To preserve privacy and prevent leakage of proprietary project descriptions or p
 
 ---
 
-## 🚀 Submitting a Pull Request (PR)
+## 🚀 Submitting a Pull / Merge Request
 
-1. **Keep PRs Focused:** Limit PRs to a single feature or bug fix.
-2. **Fill Out the PR Template:** Complete all items in `.github/PULL_REQUEST_TEMPLATE.md`.
-3. **Verify CI Passes:** Ensure GitHub Actions automated tests and linters pass without errors.
+1. **Keep PRs Focused:** Limit each PR/MR to a single feature, fix, or documentation improvement, and target the `dev` branch.
+2. **Describe Your Changes Clearly:** Include a concise summary of what changed, why it was needed, and how you tested it.
+3. **Run Local Quality Checks:** Ensure `python3 scripts/lint-docs.py .`, `docker compose config`, PHPUnit, and Pytest pass cleanly before pushing.

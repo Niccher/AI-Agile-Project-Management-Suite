@@ -1,6 +1,6 @@
 # System Architecture Overview
 
-The **AI-Agile-Project-Management-Suite** is a unified full-stack monorepo delivering an enterprise agile project management platform paired with an on-premise local LLM copilot backend.
+The **AI-Agile-Project-Management-Suite** is a unified full-stack monorepo — built as an active hobby project with a scalable, containerized architecture — delivering an agile project management platform paired with an on-premise local LLM copilot backend.
 
 ---
 
@@ -21,11 +21,13 @@ flowchart TD
         MySQL[(MySQL 8.4 Relational Storage)]
         Redis[(Redis 7 Cache & Task Queue)]
         MinIO[(MinIO S3 Object Storage :9000/:9001)]
+        Dozzle[Dozzle Real-Time Log Viewer :8888]
     end
 
     Dev -->|Manage Kanban & Log Time| Web
     Mgr -->|Groom Sprints & Trigger AI Retros| Web
     Admin -->|Monitor Telemetry & Audit Logs| Web
+    Admin -->|Stream Live Container Logs| Dozzle
     Client -->|View Sprint Roadmap| Web
     Web -->|Internal REST JSON + API Key| ML
     Web -->|Store Relational State| MySQL
@@ -94,11 +96,11 @@ flowchart LR
 ## 🛡 Trust Boundaries & Network Isolation
 
 1. **Public Edge Boundary:**
-   - Only Ports `80` (WebApp) and `8000` (ML Swagger/API) are bound to the host interface.
-   - User browsers communicate exclusively with the WebApp over HTTP/HTTPS with session cookie and CSRF token protection.
+   - Host-exposed ports are limited to `80` (WebApp), `8000` (ML Swagger/API), `9000`/`9001` (MinIO S3 API & Console), and `8888` (Dozzle Log Viewer).
+   - User browsers communicate with the WebApp over HTTP/HTTPS with session cookie and CSRF token protection.
 2. **Private Microservice Boundary:**
    - The WebApp calls the ML backend across the Docker bridge network `chege-shared-network` using DNS name `http://ml-chege-jira:8000`.
-   - Every inter-service request is authenticated by `X-API-Key: chege_jira_ml_super_secret_key_2026`.
+   - Every inter-service request is authenticated by the `X-API-Key` header configured via `${ML_API_KEY}` in `.env`.
 3. **Data Isolation Boundary:**
    - Neither MySQL (`3306`) nor Redis (`6379`) publish host ports in `docker-compose.yml`. Host machines cannot reach the database ports directly, protecting against unauthorized access or port collisions.
 

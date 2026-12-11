@@ -46,12 +46,9 @@ services/web/writable/reports/*
 services/web/public/uploads/*
 !services/web/public/uploads/.gitkeep
 
-# ── Python / FastAPI (services/ml) ────────────────────────────────────────────
-services/ml/__pycache__/
-services/ml/*/__pycache__/
-services/ml/*/*/__pycache__/
-services/ml/*/*/*/__pycache__/
-services/ml/*.py[cod]
+# ── Python / FastAPI (global & services/ml) ───────────────────────────────────
+**/__pycache__/
+*.py[cod]
 services/ml/.venv/
 services/ml/venv/
 services/ml/.pytest_cache/
