@@ -66,6 +66,7 @@ nav:
       - "Data & Storage": architecture/data-and-storage.md
       - "Dual-Engine Resilience & Failover": architecture/resilience-and-failover.md
       - "Deployment Architecture": architecture/deployment.md
+      - "Scaling, Privacy & Governance": architecture/scaling-and-governance.md
       - "Threat Model & Security": architecture/threat-model.md
   - "API Reference":
       - "REST API Contract": api/contract.md

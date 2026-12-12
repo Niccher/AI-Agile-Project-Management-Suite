@@ -1,5 +1,7 @@
 """Authentication and security dependencies."""
 
+import secrets
+
 from fastapi import Header, HTTPException, status
 
 from app.config import settings
@@ -7,7 +9,7 @@ from app.config import settings
 
 async def verify_api_key(x_api_key: str | None = Header(default=None)) -> str:
     """Validate incoming X-API-Key header against configured application secret."""
-    if not x_api_key or x_api_key != settings.API_KEY:
+    if not x_api_key or not secrets.compare_digest(x_api_key, settings.API_KEY):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={

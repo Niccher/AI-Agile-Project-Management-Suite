@@ -19,6 +19,7 @@ If you are an operator or user looking for setup and execution instructions, ple
 | **Explore database schemas & ERD** | [architecture/data-and-storage.md](architecture/data-and-storage.md) | MySQL relational ERD from migrations and Redis queues. |
 | **Inspect dual-engine session HA** | [architecture/resilience-and-failover.md](architecture/resilience-and-failover.md) | 50ms pre-flight probe and Redis-to-MySQL session failover. |
 | **Deploy to cloud or containers** | [architecture/deployment.md](architecture/deployment.md) | Docker Compose and Google Cloud Platform (GCP) setup. |
+| **Scale Docker & govern multi-tenancy** | [architecture/scaling-and-governance.md](architecture/scaling-and-governance.md) | 3-tier Docker scaling (~20 to 100+ users), privacy, and tenant isolation. |
 | **Review security & threat model** | [architecture/threat-model.md](architecture/threat-model.md) | STRIDE analysis, network isolation, and RBAC tiers. |
 | **Work on CodeIgniter 4 WebApp** | [services/codeigniter.md](services/codeigniter.md) | PHP 8.4 MVC layout, CLI spark commands, and recipes. |
 | **View WebApp Architecture Summary** | [services/webapp.md](services/webapp.md) | High-level WebApp MVC diagram and core feature overview. |

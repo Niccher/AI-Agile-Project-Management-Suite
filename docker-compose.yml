@@ -22,11 +22,11 @@ services:
     expose:
       - "3306"
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_password}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-CHANGE_ME_AUTO_GENERATED_ON_DEPLOY}
       MYSQL_DATABASE: ${DB_NAME:-db_chege_jira}
     command: --sql-mode="STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-root_password}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-CHANGE_ME_AUTO_GENERATED_ON_DEPLOY}"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -72,16 +72,16 @@ services:
       - APP_ENV=${APP_ENV:-production}
       - APP_HOST=0.0.0.0
       - APP_PORT=8000
-      - API_KEY=${ML_API_KEY:-chege_jira_ml_super_secret_key_2026}
+      - API_KEY=${ML_API_KEY:-CHANGE_ME_AUTO_GENERATED_ON_DEPLOY}
       - DB_HOST=mysql
       - DB_PORT=3306
       - DB_USER=root
-      - DB_PASSWORD=${DB_ROOT_PASSWORD:-root_password}
+      - DB_PASSWORD=${DB_ROOT_PASSWORD:-CHANGE_ME_AUTO_GENERATED_ON_DEPLOY}
       - DB_NAME=${DB_NAME:-db_chege_jira}
       - REDIS_URL=redis://redis:6379/0
       - S3_ENDPOINT=${S3_ENDPOINT:-http://minio:9000}
       - S3_ACCESS_KEY=${S3_ACCESS_KEY:-minio_admin}
-      - S3_SECRET_KEY=${S3_SECRET_KEY:-minio_super_secret_2026}
+      - S3_SECRET_KEY=${S3_SECRET_KEY:-CHANGE_ME_AUTO_GENERATED_ON_DEPLOY}
       - S3_REGION=${S3_REGION:-us-east-1}
       - S3_BUCKET_ATTACHMENTS=${S3_BUCKET_ATTACHMENTS:-agile-attachments}
       - MODELS_DIR=/app/models
@@ -126,16 +126,17 @@ services:
       - database.default.hostname=mysql
       - database.default.database=${DB_NAME:-db_chege_jira}
       - database.default.username=root
-      - database.default.password=${DB_ROOT_PASSWORD:-root_password}
+      - database.default.password=${DB_ROOT_PASSWORD:-CHANGE_ME_AUTO_GENERATED_ON_DEPLOY}
       - database.default.DBDriver=MySQLi
       - database.default.port=3306
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-CHANGE_ME_AUTO_GENERATED_ON_DEPLOY}
       - REDIS_URL=redis://redis:6379
       - ML_SERVICE_URL=http://ml-chege-jira:8000
-      - ML_API_KEY=${ML_API_KEY:-chege_jira_ml_super_secret_key_2026}
+      - ML_API_KEY=${ML_API_KEY:-CHANGE_ME_AUTO_GENERATED_ON_DEPLOY}
       - S3_ENDPOINT=${S3_ENDPOINT:-http://minio:9000}
       - S3_PUBLIC_ENDPOINT=${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
       - S3_ACCESS_KEY=${S3_ACCESS_KEY:-minio_admin}
-      - S3_SECRET_KEY=${S3_SECRET_KEY:-minio_super_secret_2026}
+      - S3_SECRET_KEY=${S3_SECRET_KEY:-CHANGE_ME_AUTO_GENERATED_ON_DEPLOY}
       - S3_REGION=${S3_REGION:-us-east-1}
       - S3_BUCKET_ATTACHMENTS=${S3_BUCKET_ATTACHMENTS:-agile-attachments}
       - S3_BUCKET_AVATARS=${S3_BUCKET_AVATARS:-agile-avatars}
@@ -171,7 +172,7 @@ services:
       - "${MINIO_CONSOLE_PORT:-9001}:9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minio_admin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minio_super_secret_2026}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-CHANGE_ME_AUTO_GENERATED_ON_DEPLOY}
     healthcheck:
       test: ["CMD-SHELL", "mc ready local || curl -f http://localhost:9000/minio/health/live || exit 1"]
       interval: 10s
@@ -200,7 +201,7 @@ services:
       - DOZZLE_NO_ANALYTICS=true
       - DOZZLE_AUTH_PROVIDER=${DOZZLE_AUTH_PROVIDER:-none}
       - DOZZLE_USERNAME=${DOZZLE_USER:-admin}
-      - DOZZLE_PASSWORD=${DOZZLE_PASSWORD:-admin_password_123}
+      - DOZZLE_PASSWORD=${DOZZLE_PASSWORD:-CHANGE_ME_AUTO_GENERATED_ON_DEPLOY}
       - DOZZLE_FILTER=name=chege|shared|ml
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro

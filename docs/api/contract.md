@@ -10,11 +10,11 @@ All endpoints (except `GET /api/v1/health`) require authentication using the sha
 
 1. **Custom Header (Recommended):**
    ```http
-   X-API-Key: chege_jira_ml_super_secret_key_2026
+   X-API-Key: <ML_API_KEY from .env>
    ```
 2. **Authorization Header:**
    ```http
-   Authorization: Bearer chege_jira_ml_super_secret_key_2026
+   Authorization: Bearer <ML_API_KEY from .env>
    ```
 
 Requests failing validation receive:

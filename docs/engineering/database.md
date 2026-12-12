@@ -66,7 +66,7 @@ class AddTelemetryAlertsTable extends Migration
 ## 🌱 Database Seeding
 
 Seeders reside in `services/web/app/Database/Seeds/`:
-- **`DemoSeeder.php`**: Provisions default roles (`admin`, `manager`, `user`), default administrator (`admin` / `admin_password_123`), sample agile projects, sprints, tasks, and timelogs.
+- **`DemoSeeder.php`**: Provisions default roles (`admin`, `manager`, `user`), default administrator (`admin` with `ADMIN_PASSWORD` from `.env`), sample agile projects, sprints, tasks, and timelogs.
 
 Run seeds:
 ```bash

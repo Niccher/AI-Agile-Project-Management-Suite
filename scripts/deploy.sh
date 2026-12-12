@@ -172,10 +172,11 @@ section "3. Git Repository & Remote Tracking Verification"
 CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "master")
 CURRENT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 REMOTE_URL=$(git remote get-url origin 2>/dev/null || echo "No remote origin configured")
+SAFE_REMOTE_URL=$(echo "$REMOTE_URL" | sed -E 's|(https?://)[^/@]+@|\1***@|g')
 
 echo -e "   ${BOLD}Git Branch       :${RESET} $CURRENT_BRANCH"
 echo -e "   ${BOLD}Current Commit   :${RESET} $CURRENT_COMMIT"
-echo -e "   ${BOLD}Remote Origin    :${RESET} $REMOTE_URL"
+echo -e "   ${BOLD}Remote Origin    :${RESET} $SAFE_REMOTE_URL"
 log "Repository tree verified"
 
 # ── 4. Environment Configuration (.env) ───────────────────────
@@ -227,6 +228,49 @@ set_env_if_empty() {
     fi
 }
 
+gen_secret_key() {
+    local prefix="$1"
+    local date_part
+    date_part=$(date +%Y_%m_%d)
+    local rand_hex=""
+    if command -v openssl >/dev/null 2>&1; then
+        rand_hex=$(openssl rand -hex 4)
+    elif command -v python3 >/dev/null 2>&1; then
+        rand_hex=$(python3 -c 'import secrets; print(secrets.token_hex(4))')
+    elif [ -r /dev/urandom ]; then
+        rand_hex=$(od -An -tx1 -N4 /dev/urandom | tr -d ' \n')
+    else
+        err "Cannot generate cryptographically secure random hex (install openssl or python3)."
+    fi
+    echo "${prefix}_${date_part}_${rand_hex}"
+}
+
+get_env_val() {
+    local K="$1"
+    local current
+    current=$(grep -E "^${K}=" .env 2>/dev/null | head -n1 | cut -d'=' -f2- | tr -d ' \r\n' || true)
+    if [ -z "$current" ]; then
+        current=$(grep -E "^${K} *=" .env 2>/dev/null | head -n1 | cut -d'=' -f2- | tr -d ' \r\n' || true)
+    fi
+    echo "$current"
+}
+
+is_placeholder_secret() {
+    local val="$1"
+    [ -z "$val" ] || [[ "$val" == CHANGE_ME_* ]]
+}
+
+set_env_secret_if_placeholder() {
+    local K="$1" V="$2"
+    local current
+    current=$(get_env_val "$K")
+    if is_placeholder_secret "$current"; then
+        set_env "$K" "$V"
+        return 0
+    fi
+    return 1
+}
+
 set_env "WEB_PORT" "$WEB_PORT"
 set_env "ML_PORT" "$ML_PORT"
 set_env "MINIO_PORT" "$MINIO_PORT"
@@ -236,20 +280,65 @@ set_env "APP_URL" "$BASE_URL"
 set_env "app.baseURL" "$BASE_URL"
 set_env "BASE_URL" "$BASE_URL"
 
-# Preserve existing customized credentials and database settings
-set_env_if_empty "DB_ROOT_PASSWORD" "root_password"
+# Non-secret defaults (preserve existing user customizations)
 set_env_if_empty "DB_NAME" "db_chege_jira"
 set_env_if_empty "ML_SERVICE_URL" "http://ml-chege-jira:8000"
-set_env_if_empty "ML_API_KEY" "chege_jira_ml_super_secret_key_2026"
 set_env_if_empty "DEFAULT_MODEL" "phi3-mini"
 set_env_if_empty "S3_ENDPOINT" "http://minio:9000"
 set_env_if_empty "S3_PUBLIC_ENDPOINT" "http://${DETECTED_IP}:${MINIO_PORT}"
 set_env_if_empty "MINIO_ROOT_USER" "minio_admin"
-set_env_if_empty "MINIO_ROOT_PASSWORD" "minio_super_secret_2026"
 set_env_if_empty "S3_ACCESS_KEY" "minio_admin"
-set_env_if_empty "S3_SECRET_KEY" "minio_super_secret_2026"
 set_env_if_empty "DOZZLE_USER" "admin"
-set_env_if_empty "DOZZLE_PASSWORD" "admin_password_123"
+
+# Dynamic secret generation (<container_name>_YYYY_MM_DD_<8chars_random_hex>)
+# Idempotent: only populates empty or CHANGE_ME_* values so existing volumes never break.
+SECRETS_GENERATED=0
+
+# 1. MySQL synchronized password pair (DB_ROOT_PASSWORD & DB_PASSWORD)
+EXISTING_MYSQL_PASS=$(get_env_val "DB_ROOT_PASSWORD")
+if is_placeholder_secret "$EXISTING_MYSQL_PASS"; then
+    NEW_MYSQL_PASS=$(gen_secret_key "mysql")
+    set_env "DB_ROOT_PASSWORD" "$NEW_MYSQL_PASS"
+    set_env "DB_PASSWORD" "$NEW_MYSQL_PASS"
+    SECRETS_GENERATED=$((SECRETS_GENERATED + 1))
+else
+    set_env_secret_if_placeholder "DB_PASSWORD" "$EXISTING_MYSQL_PASS" || true
+fi
+
+# 2. ML Service API Key
+if set_env_secret_if_placeholder "ML_API_KEY" "$(gen_secret_key "ml_chege_jira")"; then
+    SECRETS_GENERATED=$((SECRETS_GENERATED + 1))
+fi
+
+# 3. MinIO synchronized S3 secret pair (MINIO_ROOT_PASSWORD & S3_SECRET_KEY)
+EXISTING_MINIO_PASS=$(get_env_val "MINIO_ROOT_PASSWORD")
+if is_placeholder_secret "$EXISTING_MINIO_PASS"; then
+    NEW_MINIO_PASS=$(gen_secret_key "minio")
+    set_env "MINIO_ROOT_PASSWORD" "$NEW_MINIO_PASS"
+    set_env "S3_SECRET_KEY" "$NEW_MINIO_PASS"
+    SECRETS_GENERATED=$((SECRETS_GENERATED + 1))
+else
+    set_env_secret_if_placeholder "S3_SECRET_KEY" "$EXISTING_MINIO_PASS" || true
+fi
+
+# 4. WebApp Admin Seeder Password
+if set_env_secret_if_placeholder "ADMIN_PASSWORD" "$(gen_secret_key "chege_jira")"; then
+    SECRETS_GENERATED=$((SECRETS_GENERATED + 1))
+fi
+
+# 5. Dozzle Password
+if set_env_secret_if_placeholder "DOZZLE_PASSWORD" "$(gen_secret_key "dozzle")"; then
+    SECRETS_GENERATED=$((SECRETS_GENERATED + 1))
+fi
+
+# Restrict host root .env permissions (owner read/write only)
+chmod 600 .env 2>/dev/null || true
+
+if [ "$SECRETS_GENERATED" -gt 0 ]; then
+    log "Generated ${SECRETS_GENERATED} unique deployment secret group(s) in .env (chmod 600)"
+else
+    log "Preserved existing deployment secrets in .env"
+fi
 
 log "app.baseURL               -> ${BASE_URL}"
 log "WEB_PORT                  -> ${WEB_PORT} (Standard HTTP)"
@@ -258,8 +347,9 @@ log "MINIO_PORT                -> ${MINIO_PORT} (S3 Object Storage)"
 log "MINIO_CONSOLE_PORT        -> ${MINIO_CONSOLE_PORT} (MinIO Web Console)"
 log "DOZZLE_PORT               -> ${DOZZLE_PORT} (Dozzle Real-Time Log Viewer)"
 
-# Mirror .env to services/web/.env for native CI4 DotEnv discovery
+# Mirror .env to services/web/.env for native CI4 DotEnv discovery (readable by container www-data)
 cp .env services/web/.env 2>/dev/null || true
+chmod 644 services/web/.env 2>/dev/null || true
 
 # ── 5. Stop Old Containers & Clear Conflicts ──────────────────
 section "5. Conflict Resolution & Container Cleanup"
@@ -451,6 +541,7 @@ if [[ "$FINAL_WEB" =~ ^(200|301|302|307)$ ]]; then
     echo -e "  ${BOLD}MinIO S3 API Endpoint:${RESET}  http://${DETECTED_IP}:${MINIO_PORT}"
     echo -e "  ${BOLD}MinIO Web Console    :${RESET}  http://${DETECTED_IP}:${MINIO_CONSOLE_PORT}"
     echo -e "  ${BOLD}Dozzle Log Viewer    :${RESET}  http://${DETECTED_IP}:${DOZZLE_PORT}"
+    echo -e "  ${BOLD}Credentials File     :${RESET}  .env (auto-generated unique keys; inspect locally)"
     echo ""
     finish_deployment
 

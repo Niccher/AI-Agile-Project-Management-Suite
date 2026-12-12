@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     APP_HOST: str = "0.0.0.0"
     APP_PORT: int = 8000
     API_KEY: str = Field(
-        default="chege_jira_ml_super_secret_key_2026",
+        default="CHANGE_ME_AUTO_GENERATED_ON_DEPLOY",
         description="Shared secret API key required on all protected endpoints",
     )
 
@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     DB_HOST: str = "mysql"
     DB_PORT: int = 3306
     DB_USER: str = "root"
-    DB_PASSWORD: str = "root_password"
+    DB_PASSWORD: str = "CHANGE_ME_AUTO_GENERATED_ON_DEPLOY"
     DB_NAME: str = "db_chege_jira"
     REDIS_URL: str = "redis://redis:6379/0"
 
@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     # S3 / MinIO Object Storage
     S3_ENDPOINT: str = "http://minio:9000"
     S3_ACCESS_KEY: str = "minio_admin"
-    S3_SECRET_KEY: str = "minio_super_secret_2026"
+    S3_SECRET_KEY: str = "CHANGE_ME_AUTO_GENERATED_ON_DEPLOY"
     S3_REGION: str = "us-east-1"
     S3_BUCKET_ATTACHMENTS: str = "agile-attachments"
 
@@ -101,7 +101,7 @@ class Settings(BaseSettings):
                     self.DB_PORT = parsed.port
                 if self.DB_USER == "root":
                     self.DB_USER = parsed.username or self.DB_USER
-                if self.DB_PASSWORD == "root_password":
+                if self.DB_PASSWORD in ("root_password", "CHANGE_ME_AUTO_GENERATED_ON_DEPLOY"):
                     self.DB_PASSWORD = parsed.password or self.DB_PASSWORD
                 if self.DB_NAME == "db_chege_jira":
                     self.DB_NAME = (parsed.path or "/").lstrip("/") or self.DB_NAME
@@ -113,7 +113,7 @@ class Settings(BaseSettings):
             self.DB_HOST = env["MYSQLHOST"]
         if self.DB_USER == "root" and env.get("MYSQLUSER"):
             self.DB_USER = env["MYSQLUSER"]
-        if self.DB_PASSWORD == "root_password" and env.get("MYSQLPASSWORD"):
+        if self.DB_PASSWORD in ("root_password", "CHANGE_ME_AUTO_GENERATED_ON_DEPLOY") and env.get("MYSQLPASSWORD"):
             self.DB_PASSWORD = env["MYSQLPASSWORD"]
         if self.DB_NAME == "db_chege_jira":
             self.DB_NAME = env.get("MYSQLDATABASE") or env.get("MYSQL_DATABASE") or self.DB_NAME
@@ -124,7 +124,7 @@ class Settings(BaseSettings):
                 pass
 
         # --- ML_API_KEY alias support for local dev and microservice parity ---
-        if self.API_KEY == "chege_jira_ml_super_secret_key_2026" and env.get("ML_API_KEY"):
+        if self.API_KEY in ("chege_jira_ml_super_secret_key_2026", "CHANGE_ME_AUTO_GENERATED_ON_DEPLOY") and env.get("ML_API_KEY"):
             self.API_KEY = env["ML_API_KEY"]
 
         return self
