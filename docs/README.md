@@ -19,8 +19,10 @@ If you are an operator or user looking for setup and execution instructions, ple
 | **Explore database schemas & ERD** | [architecture/data-and-storage.md](architecture/data-and-storage.md) | MySQL relational ERD from migrations and Redis queues. |
 | **Inspect dual-engine session HA** | [architecture/resilience-and-failover.md](architecture/resilience-and-failover.md) | 50ms pre-flight probe and Redis-to-MySQL session failover. |
 | **Deploy to cloud or containers** | [architecture/deployment.md](architecture/deployment.md) | Docker Compose and Google Cloud Platform (GCP) setup. |
+| **Scale Docker & govern multi-tenancy** | [architecture/scaling-and-governance.md](architecture/scaling-and-governance.md) | 3-tier Docker scaling (~20 to 100+ users), privacy, and tenant isolation. |
 | **Review security & threat model** | [architecture/threat-model.md](architecture/threat-model.md) | STRIDE analysis, network isolation, and RBAC tiers. |
 | **Work on CodeIgniter 4 WebApp** | [services/codeigniter.md](services/codeigniter.md) | PHP 8.4 MVC layout, CLI spark commands, and recipes. |
+| **View WebApp Architecture Summary** | [services/webapp.md](services/webapp.md) | High-level WebApp MVC diagram and core feature overview. |
 | **Work on FastAPI ML Backend** | [services/fastapi.md](services/fastapi.md) | Python 3.12 routers, Pydantic schemas, and task manager. |
 | **Review local AI model card** | [services/ml.md](services/ml.md) | Quantized GGUF models, context windows, and Jinja2 prompts. |
 | **Inspect REST API endpoints** | [api/contract.md](api/contract.md) | Schema reference for all `/api/v1` endpoints. |
@@ -29,7 +31,7 @@ If you are an operator or user looking for setup and execution instructions, ple
 | **Safely make changes to code** | [engineering/making-changes.md](engineering/making-changes.md) | Feature development matrix and Definition of Done (DoD). |
 | **Run migrations and seeders** | [engineering/database.md](engineering/database.md) | CodeIgniter migrations and ML schema guard governance. |
 | **Execute automated test suites** | [engineering/testing.md](engineering/testing.md) | PHPUnit, Pytest, coverage collection, and docs linter. |
-| **Inspect CI quality gates** | [engineering/ci.md](engineering/ci.md) | Automated GitHub Actions workflows and validation gates. |
+| **Inspect local quality gates** | [engineering/ci.md](engineering/ci.md) | Automated local validation scripts, linters, and test gates. |
 | **Read contribution guidelines** | [engineering/contributing.md](engineering/contributing.md) | Branch conventions, coding standards, and PR checklists. |
 | **Review security guidelines** | [engineering/security.md](engineering/security.md) | Defensive engineering, credential governance, and injection guards. |
 | **Check version compatibility** | [engineering/release.md](engineering/release.md) | Monorepo version matrix and release train checklist. |

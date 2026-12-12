@@ -1,5 +1,5 @@
 site_name: AI-Agile-Project-Management-Suite
-site_description: Enterprise Agile Project Management Platform with On-Premise Local LLM Copilot
+site_description: Scalable Open-Source Hobby Agile Project Management Suite with On-Premise Local LLM Copilot
 site_author: Chege Jira Engineering Team
 site_url: https://github.com/Niccher/AI-Agile-Project-Management-Suite
 
@@ -66,6 +66,7 @@ nav:
       - "Data & Storage": architecture/data-and-storage.md
       - "Dual-Engine Resilience & Failover": architecture/resilience-and-failover.md
       - "Deployment Architecture": architecture/deployment.md
+      - "Scaling, Privacy & Governance": architecture/scaling-and-governance.md
       - "Threat Model & Security": architecture/threat-model.md
   - "API Reference":
       - "REST API Contract": api/contract.md

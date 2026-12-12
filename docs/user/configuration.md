@@ -14,7 +14,7 @@ This guide details all environment variables operators and system administrators
 | `APP_URL` | WebApp | Yes | `http://localhost` | Public base URL used for email notifications, asset linking, and redirects. |
 | `ML_PORT` | Compose / ML | Yes | `8000` | Host port on which the FastAPI ML microservice is published. |
 | `ML_SERVICE_URL` | WebApp | Yes | `http://ml-chege-jira:8000` | Internal Docker network URL used by CodeIgniter `LlmService` to call FastAPI. |
-| `ML_API_KEY` | WebApp & ML | Yes | `chege_jira_ml_super_secret_key_2026` | Shared secret key for authenticating inter-service communication via `X-API-Key` or Bearer token. |
+| `ML_API_KEY` | WebApp & ML | Yes | Auto-generated (`ml_chege_jira_YYYY_MM_DD_<8hex>`) | Shared secret key for authenticating inter-service communication via `X-API-Key` or Bearer token. |
 | `DEFAULT_MODEL` | ML Service | No | `phi3-mini` | Name or key of the default GGUF model loaded on boot from `/app/models/`. |
 | `N_THREADS` | ML Service | No | `4` | Number of CPU threads allocated to `llama-cpp-python` for inference. |
 | `N_CTX` | ML Service | No | `4096` | Context window size in tokens for local LLM inference. |
@@ -23,19 +23,19 @@ This guide details all environment variables operators and system administrators
 | `DB_PORT` | WebApp & ML | Yes | `3306` | MySQL port (internal to private Docker network). |
 | `DB_NAME` | WebApp & ML | Yes | `db_chege_jira` | MySQL database name. |
 | `DB_USER` | WebApp & ML | Yes | `root` | MySQL user name. |
-| `DB_ROOT_PASSWORD` | Database / All | Yes | `root_password` | Root administrative password for MySQL database. |
+| `DB_ROOT_PASSWORD` | Database / All | Yes | Auto-generated (`mysql_YYYY_MM_DD_<8hex>`) | Root administrative password for MySQL database (synced with `DB_PASSWORD`). |
 | `REDIS_URL` | WebApp & ML | Yes | `redis://redis:6379/0` | Connection string for Redis 7 session storage and async task queue. |
 | `ADMIN_EMAIL` | WebApp Seeder | No | `admin@example.com` | Email address for default administrative account provisioned by `DemoSeeder`. |
 | `ADMIN_USERNAME` | WebApp Seeder | No | `admin` | Username for default administrative account. |
-| `ADMIN_PASSWORD` | WebApp Seeder | No | `admin_password_123` | Initial password for default administrative account. |
+| `ADMIN_PASSWORD` | WebApp Seeder | No | Auto-generated (`chege_jira_YYYY_MM_DD_<8hex>`) | Initial password for default administrative account. |
 | `MINIO_PORT` | Compose / MinIO | No | `9000` | Host port on which the MinIO S3 API service is published. |
 | `MINIO_CONSOLE_PORT` | Compose / MinIO | No | `9001` | Host port on which the MinIO Web Console is published. |
 | `MINIO_ROOT_USER` | MinIO | Yes | `minio_admin` | Administrative access key for the MinIO object storage service. |
-| `MINIO_ROOT_PASSWORD` | MinIO | Yes | `minio_super_secret_2026` | Administrative secret key for MinIO object storage. |
+| `MINIO_ROOT_PASSWORD` | MinIO | Yes | Auto-generated (`minio_YYYY_MM_DD_<8hex>`) | Administrative secret key for MinIO object storage (synced with `S3_SECRET_KEY`). |
 | `S3_ENDPOINT` | WebApp & ML | Yes | `http://minio:9000` | Internal S3 API endpoint within the Docker network. |
 | `S3_PUBLIC_ENDPOINT` | WebApp | Yes | `http://localhost:9000` | Public S3 API URL used to formulate pre-signed download URLs for browser clients. |
 | `S3_ACCESS_KEY` | WebApp & ML | Yes | `minio_admin` | Access key ID for S3 operations. |
-| `S3_SECRET_KEY` | WebApp & ML | Yes | `minio_super_secret_2026` | Secret access key for S3 operations. |
+| `S3_SECRET_KEY` | WebApp & ML | Yes | Auto-generated (`minio_YYYY_MM_DD_<8hex>`) | Secret access key for S3 operations (synced with `MINIO_ROOT_PASSWORD`). |
 | `S3_REGION` | WebApp & ML | No | `us-east-1` | S3 signing region. |
 | `S3_BUCKET_ATTACHMENTS` | WebApp & ML | No | `agile-attachments` | S3 bucket name for task attachments and documentation files. |
 | `S3_BUCKET_AVATARS` | WebApp | No | `agile-avatars` | S3 bucket name for user avatars and profile graphics. |
@@ -44,7 +44,7 @@ This guide details all environment variables operators and system administrators
 | `DOZZLE_PORT` | Compose / Dozzle | Yes | `8888` | Host port on which the Dozzle Real-Time Log Viewer is bound and published. |
 | `DOZZLE_AUTH_PROVIDER` | Dozzle | No | `none` | Authentication provider mode (`none` for anonymous local development, `simple` for credential gating). |
 | `DOZZLE_USER` | Dozzle | No | `admin` | Username for Dozzle when `DOZZLE_AUTH_PROVIDER=simple`. |
-| `DOZZLE_PASSWORD` | Dozzle | No | `admin_password_123` | Password for Dozzle when `DOZZLE_AUTH_PROVIDER=simple`. |
+| `DOZZLE_PASSWORD` | Dozzle | No | Auto-generated (`dozzle_YYYY_MM_DD_<8hex>`) | Password for Dozzle when `DOZZLE_AUTH_PROVIDER=simple`. |
 
 ---
 

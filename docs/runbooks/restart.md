@@ -64,7 +64,8 @@ docker compose up -d
 If transactions hang or queries stall:
 ```bash
 # Inspect running MySQL processlist
-docker compose exec mysql mysql -u root -proot_password -e "SHOW FULL PROCESSLIST;"
+source .env
+docker compose exec mysql mysql -u root -p"${DB_ROOT_PASSWORD}" -e "SHOW FULL PROCESSLIST;"
 
 # If threads are locked, restart the MySQL container safely
 docker compose restart mysql

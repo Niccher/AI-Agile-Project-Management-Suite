@@ -94,5 +94,7 @@ Both Cloud Run services connect to Cloud SQL and Memorystore via a **Serverless 
 
 - [ ] **SSL/TLS Termination:** Terminate HTTPS via Nginx reverse proxy with automated Let's Encrypt certificates (`certbot`).
 - [ ] **Firewall Isolation:** Enforce `ufw` or cloud security groups allowing external traffic only on ports 80 and 443.
-- [ ] **Secret Management:** Remove all default passwords from `.env` prior to launch.
+- [ ] **Secret Management:** Rely on `scripts/deploy.sh` dynamic key generation (`<container>_YYYY_MM_DD_<8hex>`) and verify `chmod 600 .env` with no `CHANGE_ME_*` placeholders remaining.
 - [ ] **Log Rotation:** Configure Docker log rotation daemon (`max-size: 50m`, `max-file: 3`) to prevent disk exhaustion.
+
+For scaling beyond the default ~5–20 user single-node setup, see [Scaling, Privacy & Multi-Tenant Data Governance](scaling-and-governance.md) and [`docker-compose.scale.yml`](../../docker-compose.scale.yml).

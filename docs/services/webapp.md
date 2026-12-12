@@ -12,7 +12,7 @@ The service follows MVC design patterns with strict domain separation:
 
 ```mermaid
 flowchart TD
-    Client([Browser Client]) -->|HTTP Port 80| Apache[Apache Web Server (php:8.4.27-apache)]
+    Client([Browser Client]) -->|HTTP Port 80| Apache["Apache Web Server (php:8.4.27-apache)"]
     
     subgraph "CodeIgniter 4 Application (services/web/app)"
         Apache --> Routes[Config/Routes.php]

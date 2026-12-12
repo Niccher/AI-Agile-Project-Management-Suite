@@ -81,8 +81,8 @@ Once deployed, verify operational readiness using the following endpoints:
 
 | Component | Target URL | Expected Result | Credentials / Notes |
 | :--- | :--- | :--- | :--- |
-| **Web Dashboard** | `http://localhost:80` | Login screen loads with 200 OK | Username: `admin`<br>Password: `admin_password_123` |
-| **ML Swagger API** | `http://localhost:8000/docs` | Interactive OpenAPI documentation | Header: `X-API-Key: chege_jira_ml_super_secret_key_2026` |
+| **Web Dashboard** | `http://localhost:80` | Login screen loads with 200 OK | Username: `admin`<br>Password: `ADMIN_PASSWORD` in `.env` |
+| **ML Swagger API** | `http://localhost:8000/docs` | Interactive OpenAPI documentation | Header: `X-API-Key: <ML_API_KEY from .env>` |
 | **WebApp Health Probe** | `GET http://localhost:80/health` | Returns JSON with `status: "healthy"` | Reports Redis & MySQL connectivity |
 | **ML Health Probe** | `GET http://localhost:8000/api/v1/health` | Returns JSON with `status: "ok"` | Reports model load & database state |
 

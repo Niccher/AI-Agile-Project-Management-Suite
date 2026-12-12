@@ -1,0 +1,69 @@
+# ==============================================================================
+# AI-Agile-Project-Management-Suite — Vertical Scaling Override
+# ==============================================================================
+# Usage (for growing teams of 20-100+ users on a larger Docker host):
+#   docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d
+#
+# For horizontal multi-replica scaling (100+ users behind Nginx/Traefik/Caddy),
+# see docs/architecture/scaling-and-governance.md.
+# ==============================================================================
+
+services:
+  mysql:
+    command: >-
+      --sql-mode="STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+      --innodb-buffer-pool-size=1G
+      --max-connections=300
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+
+  redis:
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+        reservations:
+          cpus: "0.25"
+          memory: 128M
+
+  ml-chege-jira:
+    environment:
+      - N_THREADS=${N_THREADS:-8}
+      - N_CTX=${N_CTX:-8192}
+      - N_GPU_LAYERS=${N_GPU_LAYERS:-0}
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 8G
+        reservations:
+          cpus: "1.0"
+          memory: 2G
+
+  chege-jira:
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+
+  minio:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+        reservations:
+          cpus: "0.25"
+          memory: 256M

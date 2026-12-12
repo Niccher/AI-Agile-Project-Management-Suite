@@ -72,7 +72,7 @@ sequenceDiagram
 
     Mgr->>Web: Click "Generate AI Sprint Summary"
     Web->>ML: POST /api/v1/resources/sprints/12/summarise?sync=false
-    Note over Web,ML: Header: X-API-Key: chege_jira_ml_super_secret_key_2026
+    Note over Web,ML: Header: X-API-Key: ${ML_API_KEY}
     
     ML->>Redis: Enqueue Job (UUID: "task:8f9a...") with status="pending"
     ML-->>Web: HTTP 202 Accepted {"task_id": "8f9a...", "status": "pending"}

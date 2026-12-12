@@ -69,9 +69,11 @@ The platform implements three strict privilege tiers:
 
 ## 🔑 Credential & Secret Management Guidelines
 
-- **Zero Hardcoded Secrets in Source:** All keys, passwords, and tokens are read dynamically from environment variables (`.env`).
+- **Zero Hardcoded Secrets in Source:** All keys, passwords, and tokens are read dynamically from `.env` (auto-generated on first deploy via `scripts/deploy.sh` as `<container_name>_YYYY_MM_DD_<8hex>`).
+- **Constant-Time API Key Validation:** `services/ml/app/core/security.py` uses `secrets.compare_digest` to prevent timing attacks.
 - **Secret Rotation Protocol:** In the event of an API key compromise, rotate `ML_API_KEY` in `.env` and execute:
   ```bash
   docker compose restart ml-chege-jira chege-jira
   ```
 - **Session Protection:** Session identifiers in `ci_sessions` and Redis are hashed, cryptographically random 128-character strings with automatic TTL expiry.
+- **Scaling & Multi-Tenant Isolation:** See [Scaling, Privacy & Multi-Tenant Data Governance](scaling-and-governance.md) for container-per-tenant isolation and data governance controls.

@@ -7,7 +7,7 @@ This document outlines security protocols, defensive coding standards, and vulne
 ## 🔒 1. Secrets & Credential Governance
 
 - **Never Commit Secrets:** `.env` and production certificates must never be added to Git. Keep them in `.gitignore`.
-- **Placeholder Values in Repositories:** Use `.env.example` with harmless default placeholders (`root_password`, `admin_password_123`).
+- **Placeholder Values in Repositories:** Use `.env.example` with non-secret `CHANGE_ME_AUTO_GENERATED_ON_DEPLOY` placeholders only; `scripts/deploy.sh` generates unique `<container_name>_YYYY_MM_DD_<8hex>` keys into `.env` (`chmod 600`) on first deploy.
 - **Rotation Procedure:** Rotate `ML_API_KEY` periodically. When changing, update `.env` and restart both application containers:
   ```bash
   docker compose restart ml-chege-jira chege-jira

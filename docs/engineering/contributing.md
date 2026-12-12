@@ -6,7 +6,11 @@ Thank you for contributing to the **AI-Agile-Project-Management-Suite**. This do
 
 ## 🌿 Branching Strategy
 
-Follow standard branch naming conventions:
+This repository maintains two primary branches:
+- **`master`**: Stable branch representing verified, release-ready code.
+- **`dev`**: Active integration and staging branch where all feature, fix, and documentation work is merged before opening a Merge/Pull Request into `master`.
+
+Branch off `dev` using standard naming conventions:
 
 | Prefix | Description | Example |
 | :--- | :--- | :--- |
@@ -39,10 +43,10 @@ Follow standard branch naming conventions:
 
 ---
 
-## 🚀 Pull Request Checklist
+## 🚀 Pull / Merge Request Checklist
 
-Before opening a PR, ensure:
-1. All automated tests pass: PHPUnit, Pytest, and CI linter.
+Before opening a PR/MR into `dev` (or promoting `dev` → `master`), ensure:
+1. Local quality checks pass: `docker compose config`, `python3 scripts/lint-docs.py .`, PHPUnit, and Pytest.
 2. Code fulfills the [Definition of Done](making-changes.md).
-3. PR template in [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md) is filled out with a clear description and testing evidence.
-4. No sensitive information or `.env` files are included in the git commit history.
+3. The PR/MR description clearly summarizes the motivation, key changes, and verification steps.
+4. No sensitive information, `.env` files, or compiled bytecode (`__pycache__/`) are included in the git commit history.

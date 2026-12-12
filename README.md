@@ -2,72 +2,80 @@
 
 <div align="center">
 
-[![Release](https://img.shields.io/badge/Release-v1.0.0-blue.svg)](https://github.com/Niccher/AI-Agile-Project-Management-Suite/releases)
+[![Status](https://img.shields.io/badge/Status-Work_in_Progress-orange.svg)](#contributing--repository-files)
+[![Scale](https://img.shields.io/badge/Default_Scale-Family_%2F_~20_Users_(Scalable)-informational.svg)](docs/architecture/scaling-and-governance.md)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-8.4_%7C_CodeIgniter_4-777BB4.svg?logo=php&logoColor=white)](services/web)
 [![Python](https://img.shields.io/badge/Python-3.12_%7C_FastAPI-3776AB.svg?logo=python&logoColor=white)](services/ml)
-[![CI/CD](https://img.shields.io/badge/CI%2FCD-Quality_Gates_Passing-success.svg)](docs/engineering/ci.md)
 [![Docs](https://img.shields.io/badge/Docs-MkDocs_Material-blueviolet.svg)](docs/README.md)
 
-**Enterprise-grade agile project management platform & issue tracker with an on-premise local LLM copilot.**
+**A hobby agile project management & issue tracking suite with an on-premise local LLM copilot — sized for ~5–20 users out of the box and built on Docker to scale cleanly as your data grows.**
 
 </div>
 
+> **Work in Progress — Contributors Welcome!** This is an active hobby project designed for small teams or family groups (~5–20 users) that can scale vertically or horizontally with Docker as demand grows. Fellow coders, designers, and testers are warmly invited to open issues and submit PRs to `dev` — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ---
 
-The platform orchestrates agile sprints, Kanban boards, timelogs, Wiki documentation, management approvals, and automated AI assistance powered by local quantized GGUF models (`llama-cpp-python`).
+## 🎯 What It Does & Local AI Default
 
-Stack: **CodeIgniter 4 (PHP 8.4 Apache)**, **FastAPI (Python 3.12)**, **MySQL 8.4**, **Redis 7**, **MinIO S3**, **Dozzle**.
+**AI-Agile-Project-Management-Suite** is a self-hosted monorepo combining agile sprints, Kanban boards, time tracking, a versioned Wiki, approvals, and client portals with an on-premise AI copilot (`llama-cpp-python`).
 
-**If you only need to run the system, this page is enough.**  
-Software engineers: [docs/README.md](docs/README.md).
+- **Default LLM:** `phi3-mini` (3.8B, `Q4_K_M` 4-bit quantization, ~2.2 GB) — chosen to run smoothly on 4–8 GB CPU-only machines while keeping ~98%+ reasoning accuracy and zero data egress.
+- **Upgrading AI:** Switch to larger/less-quantized GGUF models (`mistral-7b`, `llama3-8b`, `deepseek-7b`, or `Q5_K_M`/`Q8_0` with GPU offload) or read the optional frontier API-key path in [docs/services/ml.md](docs/services/ml.md).
+
+**If you only need to run the system, this page is enough.** Engineers: [docs/README.md](docs/README.md).
+
+---
+
+## 🧩 Tech Stack & Container Architecture
+
+All six Docker containers share the private `chege-shared-network` bridge so databases remain isolated while services communicate over internal DNS:
+
+| Container | Tech Stack | Exposed Port | What It Does & How It Interacts |
+| :--- | :--- | :---: | :--- |
+| **`chege-jira-webapp`** | CodeIgniter 4, PHP 8.4 Apache | `80` (`$WEB_PORT`) | Web UI, RBAC auth, Kanban/sprints, and DB migrations. Calls `ml-chege-jira` via HTTP JSON (`X-API-Key`), stores state in `shared-mysql`, sessions in `shared-redis` (with MySQL failover), and files in `shared-minio`. |
+| **`ml-chege-jira`** | FastAPI, Python 3.12, `llama-cpp-python` | `8000` (`$ML_PORT`) | Local LLM copilot & Swagger API (`/docs`). Reads context from `shared-mysql` & `shared-minio`, queues async AI jobs in `shared-redis`, and runs GGUF weights from `services/ml/models/`. |
+| **`shared-mysql`** | MySQL 8.4 LTS | Internal (`3306`) | Shared relational source of truth for tasks, sprints, users, timelogs, wiki, and AI logs. Never exposed to host. |
+| **`shared-redis`** | Redis 7 (Alpine) | Internal (`6379`) | In-memory session store for WebApp and async job queue for ML inference. Never exposed to host. |
+| **`shared-minio`** | MinIO (S3-Compatible) | `9000` / `9001` | Private S3 object storage for task attachments, avatars, and DB backups, with optional pre-signed downloads. |
+| **`shared-dozzle`** | Dozzle (Go) | `8888` (`$DOZZLE_PORT`) | Real-time container log viewer and resource monitor attached read-only to Docker. |
 
 ---
 
 ## 🏛 What “Running” Looks Like
 
-| Piece | URL / How to Open | Dev Login / Credentials |
+| Piece | URL / How to Open | Credentials & Access |
 | :--- | :--- | :--- |
-| **Web Dashboard** | [http://localhost](http://localhost) (Port 80) | Username: `admin`<br>Password: `admin_password_123` |
-| **ML API Swagger** | [http://localhost:8000/docs](http://localhost:8000/docs) (Port 8000) | Header: `X-API-Key: chege_jira_ml_super_secret_key_2026` |
-| **MinIO S3 & Console** | [http://localhost:9001](http://localhost:9001) (Console: 9001, S3: 9000) | User: `minio_admin`<br>Password: `minio_super_secret_2026` |
-| **Dozzle Log Viewer** | [http://localhost:8888](http://localhost:8888) (Port 8888) | Real-time container log streaming & resource stats |
+| **Web Dashboard** | [http://localhost](http://localhost) (Port 80) | User: `admin` / Password: `ADMIN_PASSWORD` in `.env` |
+| **ML API Swagger** | [http://localhost:8000/docs](http://localhost:8000/docs) (Port 8000) | Header: `X-API-Key` (`ML_API_KEY` in `.env`) |
+| **MinIO S3 & Console** | [http://localhost:9001](http://localhost:9001) (Console: 9001, S3: 9000) | User: `minio_admin` / Password: `MINIO_ROOT_PASSWORD` in `.env` |
+| **Dozzle Log Viewer** | [http://localhost:8888](http://localhost:8888) (Port 8888) | Live container logs & resource stats |
 | **Health Probe** | `GET http://localhost/health` | Returns HTTP 200 `{"status":"healthy"}` |
-| **MySQL Database** | `mysql:3306` | Internal Docker network only (`db_chege_jira`) |
-| **Redis Cache/Queue** | `redis:6379` | Internal Docker network only |
 
 ---
 
-## ⚡ Prerequisites
+## ⚡ Prerequisites & Download
 
-- [Git](https://git-scm.com/)
-- [Docker Engine 24+](https://docs.docker.com/engine/) & Docker Compose v2 (or Docker Desktop)
-- Minimum 4 GB RAM recommended for local quantized LLM inference
+- [Git](https://git-scm.com/), [Docker Engine 24+](https://docs.docker.com/engine/) & Docker Compose v2, and ≥ 4 GB RAM.
+- **Recommended download:** `git clone` (keeps `scripts/deploy.sh` and `git pull` updates working). For frozen snapshots without Git, download the auto-generated `.zip`/`.tar.gz` archive from **GitHub Releases**.
 
 ---
 
-## 🚀 Setup and Run (One-Click Automated Deployment)
+## 🚀 Setup, Dynamic Keys & Run
 
-1. **Clone the repository:**
+1. **Clone and enter the repository:**
    ```bash
    git clone https://github.com/Niccher/AI-Agile-Project-Management-Suite.git
    cd AI-Agile-Project-Management-Suite
    ```
-
 2. **Run the one-click deployment pipeline:**
    ```bash
    bash scripts/deploy.sh
    # or: make deploy
    ```
-
-3. **What the pipeline does automatically:**
-   - Detects host/LAN IP and patches `.env` (`WEB_PORT=80`, `ML_PORT=8000`, `MINIO_PORT=9000`)
-   - Pre-flight system checks (CPU, RAM, swap, disk)
-   - Builds and boots the unified container stack (MySQL, Redis, MinIO, ML FastAPI, WebApp)
-   - Waits for MySQL, Redis & MinIO readiness, provisions storage buckets, runs migrations, and seeds demo data
-   - Enforces file permissions and verifies service health
-
-4. **To stop the system:**
+   **Dynamic Secret Generation:** [`.env.example`](.env.example) stores safe `CHANGE_ME_*` placeholders only. On first deploy, `scripts/deploy.sh` creates a gitignored `.env` (`chmod 600`) and automatically generates unique cryptographically random keys in the format `<container_name>_YYYY_MM_DD_<8chars_random_hex>` for MySQL, MinIO/S3, ML API, Admin, and Dozzle. Re-running `deploy.sh` preserves existing keys so Docker volumes never break.
+3. **Stop the stack:**
    ```bash
    make down
    # or: docker compose down
@@ -75,33 +83,27 @@ Software engineers: [docs/README.md](docs/README.md).
 
 ---
 
-## ⚙️ Configuration Users May Change
+## ⚙️ Configuration & Troubleshooting
 
-| Variable | Service | Default | Purpose |
+| Variable | Service | Default / Source | Purpose |
 | :--- | :--- | :--- | :--- |
-| `WEB_PORT` | WebApp | `80` | Host port for the Web Dashboard |
-| `ML_PORT` | ML Service | `8000` | Host port for FastAPI & Swagger UI |
-| `APP_URL` | WebApp | `http://localhost` | Public web address for links and redirects |
-| `DB_NAME` | Database | `db_chege_jira` | MySQL database name |
-| Full list | All | — | See [docs/user/configuration.md](docs/user/configuration.md) |
+| `WEB_PORT` / `ML_PORT` | WebApp / ML | `80` / `8000` | Host ports for Web UI and FastAPI Swagger |
+| `APP_URL` / `DB_NAME` | WebApp / MySQL | Auto-detected / `db_chege_jira` | Public URL and MySQL database name |
+| `DB_ROOT_PASSWORD`, `ML_API_KEY`, `MINIO_ROOT_PASSWORD`, `ADMIN_PASSWORD` | All | Auto-generated in `.env` | Unique per-host secrets (`<container>_YYYY_MM_DD_<8hex>`) |
+| Full list & fixes | All | — | [docs/user/configuration.md](docs/user/configuration.md) · [docs/user/troubleshooting.md](docs/user/troubleshooting.md) |
 
 ---
 
-## 🛠 Something Went Wrong?
+## 🤝 Contributing & Repository Files
 
-- **Port in use:** Edit `.env` (`WEB_PORT=8080`, `ML_PORT=8001`), then reload: `docker compose up -d`.
-- **Database issues:** Run migrations manually: `make migrate && make seed`.
-- **Review logs:** `make logs` or `docker compose logs chege-jira`.
-- **Detailed guide:** See [docs/user/troubleshooting.md](docs/user/troubleshooting.md).
+We use a two-branch workflow: stage all work on **`dev`**, then open a Merge/Pull Request into **`master`**.
 
----
+- **License:** [LICENSE](LICENSE) (Apache 2.0) · **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) · **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · **Security:** [SECURITY.md](SECURITY.md)
 
 ## 📚 Software Engineers
 
-- **Architecture Overview:** [docs/architecture/overview.md](docs/architecture/overview.md)
-- **Communication & Protocols:** [docs/architecture/communication.md](docs/architecture/communication.md)
-- **Database ERD & Storage:** [docs/architecture/data-and-storage.md](docs/architecture/data-and-storage.md)
-- **Dual-Engine HA Resilience:** [docs/architecture/resilience-and-failover.md](docs/architecture/resilience-and-failover.md)
-- **API Contract Reference:** [docs/api/contract.md](docs/api/contract.md)
-- **Making Changes Safely:** [docs/engineering/making-changes.md](docs/engineering/making-changes.md)
+- **Architecture & Communication:** [docs/architecture/overview.md](docs/architecture/overview.md) · [docs/architecture/communication.md](docs/architecture/communication.md)
+- **Scaling, Privacy & Multi-Tenant Governance:** [docs/architecture/scaling-and-governance.md](docs/architecture/scaling-and-governance.md)
+- **Local LLM Model Card & Frontier APIs:** [docs/services/ml.md](docs/services/ml.md)
+- **Database ERD & API Contract:** [docs/architecture/data-and-storage.md](docs/architecture/data-and-storage.md) · [docs/api/contract.md](docs/api/contract.md)
 - **Engineering Portal Home:** [docs/README.md](docs/README.md)

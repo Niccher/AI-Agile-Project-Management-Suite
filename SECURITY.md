@@ -1,6 +1,6 @@
 # Security Policy
 
-The **AI-Agile-Project-Management-Suite** team is committed to ensuring the safety, privacy, and integrity of enterprise agile workflows, project telemetry, and local AI model inference.
+The **AI-Agile-Project-Management-Suite** maintainers are committed to ensuring the safety, privacy, and integrity of self-hosted agile workflows, project telemetry, and local AI model inference.
 
 ---
 

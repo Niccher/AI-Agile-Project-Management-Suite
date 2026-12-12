@@ -22,7 +22,8 @@ This guide provides diagnostics procedures for software engineers debugging serv
 ### 1. Testing Inter-Service HTTP Communication Inside Containers
 To test whether the WebApp can reach the FastAPI ML backend over the Docker bridge network:
 ```bash
-docker compose exec chege-jira curl -s -H "X-API-Key: chege_jira_ml_super_secret_key_2026" http://ml-chege-jira:8000/api/v1/models/active
+source .env
+docker compose exec chege-jira curl -s -H "X-API-Key: ${ML_API_KEY}" http://ml-chege-jira:8000/api/v1/models/active
 ```
 If this times out or returns connection refused, check that both services are joined to `chege-shared-network`.
 

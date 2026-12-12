@@ -10,7 +10,8 @@ This runbook specifies procedures for backing up and restoring relational databa
 ```bash
 # Create timestamped SQL dump
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-docker compose exec -T mysql mysqldump -u root -proot_password \
+source .env
+docker compose exec -T mysql mysqldump -u root -p"${DB_ROOT_PASSWORD}" \
   --single-transaction \
   --quick \
   --databases db_chege_jira > backup_mysql_${TIMESTAMP}.sql
@@ -90,11 +91,12 @@ tar -czvf uploads_backup_$(date +%Y%m%d).tar.gz services/web/writable/uploads/
 # 1. Ensure MySQL container is running and healthy
 docker compose up -d mysql
 
-# 2. Pipe backup file into MySQL
-cat backup_mysql_20261006_120000.sql | docker compose exec -T mysql mysql -u root -proot_password db_chege_jira
+# 2. Load DB_ROOT_PASSWORD from .env and pipe backup file into MySQL
+source .env
+cat backup_mysql_20261006_120000.sql | docker compose exec -T mysql mysql -u root -p"${DB_ROOT_PASSWORD}" db_chege_jira
 
 # 3. Verify record counts
-docker compose exec -T mysql mysql -u root -proot_password db_chege_jira -e "SELECT count(*) AS total_tasks FROM tasks; SELECT count(*) AS total_projects FROM projects;"
+docker compose exec -T mysql mysql -u root -p"${DB_ROOT_PASSWORD}" db_chege_jira -e "SELECT count(*) AS total_tasks FROM tasks; SELECT count(*) AS total_projects FROM projects;"
 ```
 
 ### Restoring Uploaded Media Files:
