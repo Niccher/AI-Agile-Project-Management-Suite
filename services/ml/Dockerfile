@@ -33,6 +33,11 @@ RUN uv pip install --system --no-cache-dir .
 # Make scripts executable
 RUN chmod +x /app/scripts/*.sh 2>/dev/null || true
 
+# Run as non-root user
+RUN useradd --create-home --uid 1000 appuser \
+    && chown -R appuser:appuser /app
+
+USER appuser
 EXPOSE 8000
 
 # GCP Cloud Run passes $PORT dynamically; fallback to 8000
